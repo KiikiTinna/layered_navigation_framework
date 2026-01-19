@@ -1,0 +1,99 @@
+<launch>
+  <!-- 
+    SOCIAL NAVIGATION GLOBAL PLANNER TESTING LAUNCH FILE
+    This runs the global planner with custom social navigation layers:
+    - ApproachRingLayer (proximity and approach zones)
+    - RightSideLayer (directional passing bias)
+  -->
+
+  <!-- ============================================ -->
+  <!-- ARGUMENTS -->
+  <!-- ============================================ -->
+  <arg name="pkg_name" default="layered_navigation_bringup" doc="Replace with your package name"/>
+  <arg name="map_file" default="$(find $(arg pkg_name))/maps/one_obj.yaml"/>
+  <arg name="config_path" default="$(find $(arg pkg_name))/config" doc="Path to your planner config files"/>
+  <arg name="rviz_config" default="$(find $(arg pkg_name))/rviz/planner_test.rviz"/>
+  
+  <!-- Person position arguments -->
+  <arg name="person_x" default="-2.0"/>
+  <arg name="person_y" default="4.4"/>
+  <arg name="person_yaw" default="-1.3" doc="Person orientation in radians"/>
+  
+  
+  <!-- ============================================ -->
+  <!-- MAP SERVER - Provides the static map -->
+  <!-- ============================================ -->
+  <node name="map_server" pkg="map_server" type="map_server" args="$(arg map_file)">
+    <param name="frame_id" value="map"/>
+  </node>
+
+  <!-- ============================================ -->
+  <!-- STATIC TF TRANSFORMS - Replace robot's TF tree -->
+  <!-- ============================================ -->
+  
+  <!-- map -> odom (normally published by AMCL, but we use static for testing) -->
+  <node pkg="tf" type="static_transform_publisher" name="map_to_odom" 
+        args="0 0 0 0 0 0 map odom 100"/>
+  
+  <!-- odom -> base_footprint (normally published by robot odometry) -->
+  <node pkg="tf" type="static_transform_publisher" name="odom_to_base_footprint" 
+        args="0 0 0 0 0 0 odom base_footprint 100"/>
+  
+  <!-- base_footprint -> base_link -->
+  <node pkg="tf" type="static_transform_publisher" name="base_footprint_to_base_link" 
+        args="0 0 0 0 0 0 base_footprint base_link 100"/>
+
+  <!-- ============================================ -->
+  <!-- LOAD SOCIAL NAVIGATION PLANNER PARAMETERS -->
+  <!-- INCLUDES CUSTOM LAYERS -->
+  <!-- ============================================ -->
+  <rosparam file="$(arg config_path)/global_planner_social.yaml" command="load"/>
+
+  <!-- ============================================ -->
+  <!-- MOCK PUBLISHERS FOR CUSTOM LAYERS -->
+  <!-- ============================================ -->
+  
+  <!-- Mock /amcl_pose for RightSideLayer -->
+  <node pkg="rostopic" type="rostopic" name="mock_amcl_pose"
+        args="pub -r 1 /amcl_pose geometry_msgs/PoseWithCovarianceStamped 
+        '{header: {frame_id: map}, 
+          pose: {pose: {position: {x: 0.0, y: 0.0, z: 0.0}, 
+                        orientation: {w: 1.0}}}}' "/>
+  
+  <!-- Mock /person_pose for approach_layer (ApproachRingLayer) -->
+  <node pkg="$(arg pkg_name)" type="publish_person_pose.py" name="mock_person_pose" output="screen">
+      <param name="x" value="$(arg person_x)"/>
+      <param name="y" value="$(arg person_y)"/>
+      <param name="z" value="0.0"/>
+      <param name="yaw" value="$(arg person_yaw)"/>
+  </node>
+
+  <!-- ============================================ -->
+  <!-- MOVE_BASE NODE - PLANNER ONLY MODE -->
+  <!-- ============================================ -->
+  <node name="move_base" pkg="move_base" type="move_base" output="screen">
+    
+    <!-- DISABLE CONTROLLER - We only want planning, not execution -->
+    <param name="controller_frequency" value="0.0"/>
+    <param name="planner_frequency" value="0.0"/>
+    
+    <!-- Other parameters -->
+    <param name="controller_patience" value="5.0"/>
+    <param name="planner_patience" value="5.0"/>
+    <param name="max_planning_retries" value="5"/>
+    <param name="recovery_behavior_enabled" value="false"/>
+    <param name="clearing_rotation_allowed" value="false"/>
+    
+    <!-- Disable command velocity output since we're not moving -->
+    <remap from="cmd_vel" to="cmd_vel_disabled"/>
+  </node>
+  
+  <!-- Goal Bridge Node - Forwards goals to /goal_for_layers for RightSideLayer -->
+  <node pkg="$(arg pkg_name)" type="goal_bridge_node.py" name="goal_bridge_for_layers" output="screen"/>
+
+  <!-- ============================================ -->
+  <!-- RVIZ FOR VISUALIZATION -->
+  <!-- ============================================ -->
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(arg rviz_config)"/> 
+
+</launch>

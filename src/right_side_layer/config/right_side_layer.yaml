@@ -1,0 +1,36 @@
+right_side_layer:
+  enabled: true
+
+  # --- topics (change only if your setup differs) ---
+  pose_topic: /amcl_pose
+  goal_topic: /goal_for_layers
+  cancel_topic: /move_base/cancel
+  result_topic: /move_base/result
+
+  # person pose (will be TF-transformed into costmap global frame)
+  person_topic: /person_pose
+
+  # Right-side layer backs off near the person so approach/proximity dominates
+  person_exclusion_radius: 1.5   # meters
+
+  # --- fence / active region (static polygon in map coordinates) ---
+  fence_frame: map
+  v1_x: 0.0
+  v1_y: 0.0
+  v2_x: 6.5
+  v2_y: 0.0
+  v3_x: 6.5
+  v3_y: 5.0
+  v4_x: 0.0
+  v4_y: 5.0
+
+  # --- bias shape/strength (keep it a gentle bias) ---
+  halo_cost: 60          # recommended range ~30–80
+  halo_radius: 0.70      # meters
+  arc_half_deg: 12.0     # half-angle of arc
+  arc_step_m: 0.05       # spacing along arc (meters)
+  brush_d: 0.30          # halo thickness (meters)
+
+  # optional (you still load it, but not critical)
+  stripe_step: 0.05
+

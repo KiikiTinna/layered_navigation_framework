@@ -1,0 +1,19 @@
+
+topics:
+  - name   : stop
+    topic  : /stop_cmd_vel
+    timeout: 0.5       
+    priority: 100
+
+  - name   : slow
+    topic  : /low_speed_cmd_vel
+    timeout: 0.5
+    priority: 70
+
+  - name   : move_base
+    topic  : /move_base/cmd_vel
+    timeout: 1.0
+    priority: 10
+
+locks: []                
+

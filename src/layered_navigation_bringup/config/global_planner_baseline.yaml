@@ -1,0 +1,36 @@
+move_base:
+  base_global_planner: "global_planner/GlobalPlanner"
+
+  global_costmap:
+    global_frame: map
+    robot_base_frame: base_footprint
+    update_frequency: 0.3
+    publish_frequency: 0.3
+    static_map: true
+    transform_tolerance: 2.0
+    robot_radius: 0.48
+
+    plugins:
+      - {name: static_layer, type: "costmap_2d::StaticLayer"}
+      - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+      
+    inflation_layer:
+      enabled: true
+      inflation_radius: 0.45
+      cost_scaling_factor: 1.0
+      inflate_unknown: false
+
+GlobalPlanner:
+  use_quadratic: true
+  use_dijkstra: true
+  use_grid_path: false
+  allow_unknown: false
+  
+  default_tolerance: 0.3
+
+  lethal_cost: 253
+  neutral_cost: 50
+  cost_factor: 0.55
+  
+  orientation_mode: 2          
+  orientation_window_size: 8

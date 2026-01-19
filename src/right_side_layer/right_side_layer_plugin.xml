@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<library path="lib/libright_side_layer">
+  <class  name="right_side_layer/RightSideLayer"         
+         type="right_side_layer::RightSideLayer"
+         base_class_type="costmap_2d::Layer">
+    <description>A layer that biases to the right-hand side of obstacles</description>
+  </class>
+</library>

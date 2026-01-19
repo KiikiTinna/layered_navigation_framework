@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>right_side_layer</name>
+  <version>1.0.0</version>
+
+  <description>
+    A custom ROS costmap layer that biases navigation to pass obstacles on the right-hand side
+    within a configurable region, using goal-direction context and optional person-based gating.
+  </description>
+
+  <maintainer email="kiki.robots@gmail.com">kristinan</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- Use <depend> in format=2 (covers build, export, exec) -->
+  <depend>costmap_2d</depend>
+  <depend>pluginlib</depend>
+  <depend>roscpp</depend>
+  <depend>move_base_msgs</depend>
+  <depend>visualization_msgs</depend>
+
+  <depend>geometry_msgs</depend>
+  <depend>actionlib_msgs</depend>
+
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+
+  <export>
+    <costmap_2d plugin="${prefix}/right_side_layer_plugin.xml"/>
+  </export>
+</package>
+

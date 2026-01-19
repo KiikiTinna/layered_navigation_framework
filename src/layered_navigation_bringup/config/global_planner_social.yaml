@@ -1,0 +1,84 @@
+# Social Navigation - Global Planner Configuration
+# Includes approach/proximity layer and right-side passing bias for human-aware navigation
+
+move_base:
+  base_global_planner: "global_planner/GlobalPlanner"
+
+  global_costmap:
+    global_frame: map
+    robot_base_frame: base_footprint
+    update_frequency: 0.3
+    publish_frequency: 0.3
+    static_map: true
+    transform_tolerance: 2.0
+    robot_radius: 0.48
+
+    plugins:
+      - {name: static_layer, type: "costmap_2d::StaticLayer"}
+      - {name: approach_layer, type: "approach_proximity_layer/ApproachRingLayer"}
+      - {name: right_side, type: "right_side_layer/RightSideLayer"}
+      - {name: inflation_layer, type: "costmap_2d::InflationLayer"}
+      
+    # Human-aware proximity and approach constraints
+    approach_layer:
+      enabled: true
+      person_topic: /person_pose
+      amplitude_inner: 150      # Inner Gaussian peak cost
+      amplitude_outer: 200      # Outer ring cost
+      sigma_inner: 0.25         # Inner zone spread (m)
+      cutoff: 3.0               # Gaussian cutoff multiplier
+      ring_width: 0.8           # Outer ring width (m)
+      cone_deg: 85              # Front approach cone opening (degrees)
+      
+      
+    # Passing Layer (right-side bias inside fence, backs off near person)
+    # OPTIONAL: restrict right-side bias to a polygon region.
+    # If omitted or set to zeros, the layer applies globally.
+    # Example fence (used in our experiments):
+    right_side:
+      enabled: true
+      person_topic: /person_pose
+      person_exclusion_radius: 1.5
+      # Fence (static polygon in map coordinates)
+      fence_frame: map
+      v1_x: 0.0
+      v1_y: 0.0
+      v2_x: 6.5
+      v2_y: 0.0
+      v3_x: 6.5
+      v3_y: 5.0
+      v4_x: 0.0
+      v4_y: 5.0
+      # Bias strength/shape (keep it gentle)
+      halo_cost: 60
+      halo_radius: 0.70
+      arc_half_deg: 12.0
+      arc_step_m: 0.05
+      brush_d: 0.30
+      stripe_step: 0.05
+
+     
+    # Standard inflation
+    inflation_layer:
+      enabled: true
+      inflation_radius: 0.48
+      cost_scaling_factor: 0.8
+      inflate_unknown: false
+
+
+
+# Global planner algorithm parameters
+GlobalPlanner:
+  use_quadratic: true
+  use_dijkstra: true
+  use_grid_path: false
+  allow_unknown: false
+  
+  default_tolerance: 0.3
+
+  lethal_cost: 253
+  neutral_cost: 50
+  cost_factor: 0.55
+  
+  orientation_mode: 2          # Interpolate headings
+  orientation_window_size: 8

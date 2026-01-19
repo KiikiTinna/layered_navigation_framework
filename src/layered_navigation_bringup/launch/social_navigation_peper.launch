@@ -1,0 +1,35 @@
+<launch>
+
+  <arg name="pkg_name" default="layered_navigation_bringup" doc="Replace with your package name"/>
+  <rosparam file="$(find $(arg pkg_name))/config/global_planner_social.yaml" command="load"/>
+  <rosparam file="$(find $(arg pkg_name))/config/local_planner_social.yaml"  command="load"/>
+
+
+  <node name="move_base" pkg="move_base" type="move_base" output="screen">
+    <remap from="cmd_vel" to="move_base/cmd_vel"/>
+    <param name="controller_frequency"   value="10.0"/>
+    <param name="controller_patience"    value="5.0"/>
+    <param name="planner_patience"       value="5.0"/>
+    <param name="max_planning_retries"   value="5"/>
+    <param name="recovery_behavior_enabled" value="true"/>
+    <param name="clearing_rotation_allowed" value="false"/>
+
+    <rosparam param="recovery_behaviors">
+      [
+        {name: "rotate_recovery", type: "rotate_recovery/RotateRecovery"}
+      ]
+    </rosparam>
+
+    <param name="rotate_recovery/sim_granularity" value="0.02"/>
+    <param name="rotate_recovery/frequency"       value="2.0"/>
+  </node>
+
+  <node pkg="$(arg pkg_name)" type="stop_and_slow_zone_node.py" name="stop_and_slow_zone_node" output="screen"/>
+  <node pkg="$(arg pkg_name)" type="head_person_tracking_node.py" name="head_person_tracking_node" output="screen"/>
+  
+  <node pkg="twist_mux" type="twist_mux" name="twist_mux_speed" output="screen">
+    <rosparam file="$(find $(arg pkg_name))/config/twist_mux_speed_limit.yaml" command="load"/>
+    <remap from="/cmd_vel_out" to="/cmd_vel"/>
+  </node>
+
+</launch>

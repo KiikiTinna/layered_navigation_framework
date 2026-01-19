@@ -1,0 +1,7 @@
+<library path="lib/libapproach_proximity_layer">  
+  <class name="approach_proximity_layer/ApproachRingLayer"
+         type="approach_proximity_layer::ApproachRingLayer"
+         base_class_type="costmap_2d::Layer">
+    <description>Inner Gaussian + outer ring with front-approach cone.</description>
+  </class>
+</library>
