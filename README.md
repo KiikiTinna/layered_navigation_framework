@@ -278,12 +278,7 @@ The provided map and fence configurations are **examples** and do not encode any
 If you use this work in your research, please cite:
 
 ```bibtex
-@inproceedings{Nikolovska2026social,
-  title={Layered Social Navigation for Mobile Robots},
-  author={Your Name and Co-authors},
-  booktitle={Conference/Journal Name},
-  year={2026}
-}
+(A BibTeX entry will be added upon publication.)
 ```
 
 ---
